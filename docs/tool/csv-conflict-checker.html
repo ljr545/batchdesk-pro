@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Online CSV Conflict &amp; Duplicate Checker (100% Local, No Upload)</title>
+<meta name="description" content="Audit CSV spreadsheets directly in your browser without uploading data. Spot conflicting IDs that Excel Remove Duplicates silently deletes, preserve leading zeros like 0001, and export clean results.">
+<link rel="canonical" href="https://ljr545.github.io/batchdesk-pro/tool/csv-conflict-checker.html">
+<meta property="og:title" content="Free In-Browser CSV Conflict &amp; Duplicate Checker">
+<meta property="og:description" content="100% local in your browser. Find exact duplicates vs conflicting IDs before Excel silently deletes rows.">
+<meta property="og:image" content="https://ljr545.github.io/batchdesk-pro/assets/batchdesk-cover.png">
+<style>
+  :root { --bg:#edf4f2; --ink:#122a33; --muted:#4b6570; --accent:#149676; --dark:#0d2630; --line:#d6e4df; --warn:#fff4db; --warn-ink:#7c4d00; --ok:#e2f7ef; --ok-ink:#0b5b42; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15.5px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--dark); color:#fff; padding:34px 24px 28px; }
+  .wrap { max-width:1040px; margin:0 auto; }
+  header a { color:#83f0cc; text-decoration:none; font-size:14px; }
+  h1 { margin:8px 0 8px; font-size:clamp(26px,4vw,36px); line-height:1.18; }
+  header p { margin:0; color:#c8dde2; max-width:720px; }
+  main { padding:26px 24px 56px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:18px; }
+  .controls { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; margin-bottom:12px; }
+  label { display:block; font-size:13px; font-weight:700; margin-bottom:5px; color:var(--muted); }
+  input[type=text], input[type=file], select, textarea { width:100%; border:1px solid #c3d6d0; border-radius:8px; padding:9px 11px; font:14px/1.45 Consolas,monospace; color:var(--ink); background:#fbfdfd; }
+  textarea { min-height:170px; resize:vertical; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
+  button, .btn { border:0; border-radius:8px; padding:10px 18px; font:700 14px "Segoe UI",sans-serif; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#0f765c; }
+  .btn-ghost { background:#e7f1ee; color:var(--ink); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+  .stat { background:#f5faf8; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:24px; }
+  .stat span { font-size:12.5px; color:var(--muted); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:5px; font-size:12px; font-weight:700; }
+  .b-ok { background:var(--ok); color:var(--ok-ink); }
+  .b-dup { background:#e8eef1; color:#485f6b; }
+  .b-con { background:var(--warn); color:var(--warn-ink); }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { border-bottom:1px solid #e4efeb; padding:8px 10px; text-align:left; font-family:Consolas,monospace; white-space:nowrap; }
+  th { background:#edf5f2; font-family:"Segoe UI",sans-serif; }
+  .upsell { background:linear-gradient(135deg,#0d2630 0%,#12424d 100%); color:#fff; border-radius:14px; padding:22px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+  .upsell h3 { margin:0 0 6px; font-size:19px; }
+  .upsell p { margin:0; color:#cbe2e6; font-size:14px; max-width:650px; }
+  .upsell .btn-buy { background:#7ef0cb; color:#0a2228; padding:11px 20px; border-radius:9px; font-weight:800; }
+  .note { font-size:13px; color:var(--muted); margin-top:8px; }
+  @media(max-width:760px){ .controls, .stats { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="../">← Back to ForgeFlow Tools</a>
+    <h1>Free CSV Conflict &amp; Duplicate Checker</h1>
+    <p>Runs 100% locally in your browser &mdash; zero files are ever uploaded. Separates <strong>exact duplicates</strong> (safe to skip) from <strong>ID conflicts</strong> (held out for human review) while preserving leading zeros like <code>0001</code>.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="panel">
+      <div class="controls">
+        <div>
+          <label for="fileInput">Optional: Load local CSV file(s) (multiple allowed)</label>
+          <input id="fileInput" type="file" accept=".csv,text/csv" multiple>
+        </div>
+        <div>
+          <label for="keyCol">Primary Key / ID Column (exact header name)</label>
+          <input id="keyCol" type="text" value="OrderID" placeholder="e.g. OrderID or Part ID">
+        </div>
+        <div>
+          <button class="btn-primary" id="runBtn">Audit CSV Data</button>
+        </div>
+      </div>
+
+      <label for="csvInput">Or paste CSV rows below (fictional demo preloaded)</label>
+      <textarea id="csvInput">OrderID,Item,Qty
+0001,Aluminum Bracket,12
+0002,Steel Washer,6
+0003,Linear Rail,18
+0002,Steel Washer,6
+0003,Linear Rail,17
+0004,Flange Hub,9
+,Unlabeled Bolt,3</textarea>
+
+      <div class="btn-row">
+        <button class="btn-ghost" id="sampleBtn">Reset Fictional Sample</button>
+        <button class="btn-ghost" id="exportBtn" disabled>Download Clean CSV (UTF-8 BOM)</button>
+        <span class="note" id="limitNote">Free browser preview audits up to 25 rows per run (all processing stays in RAM).</span>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel" hidden>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>Rows audited</span></div>
+        <div class="stat"><b id="stClean" style="color:#0b5b42">0</b><span>Clean / Kept</span></div>
+        <div class="stat"><b id="stDup" style="color:#485f6b">0</b><span>Exact duplicates skipped</span></div>
+        <div class="stat"><b id="stCon" style="color:#9a5f00">0</b><span>Conflicts / Missing ID</span></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn-ghost filter-btn" data-filter="all">All</button>
+        <button class="btn-ghost filter-btn" data-filter="CONFLICT">Conflicts Only</button>
+        <button class="btn-ghost filter-btn" data-filter="KEPT">Kept Only</button>
+        <button class="btn-ghost filter-btn" data-filter="DUPLICATE">Duplicates</button>
+      </div>
+      <div class="table-wrap"><table id="resultTable"></table></div>
+      <p class="note" id="truncNote"></p>
+    </section>
+
+    <section class="upsell">
+      <div>
+        <h3>Need unlimited rows, mixed .xlsx + .csv folders, and native 5-sheet Excel exports?</h3>
+        <p><strong>BatchDesk Pro v1.0</strong> runs natively on Windows 10/11 with zero Python needed: processes entire folders of Excel &amp; CSV files (auto-detecting UTF-8 / BOM / Windows-1252 / GBK), flags conflicts with source filename + sheet + row number, protects leading zeros &amp; blocks formula injection, and outputs a 5-tab <code>.xlsx</code> + interactive HTML report.</p>
+      </div>
+      <a class="btn btn-buy" href="https://payhip.com/b/C9X5O">Get Windows EXE ($9)</a>
+    </section>
+  </div>
+</main>
+
+<script>
+const SAMPLE = `OrderID,Item,Qty\n0001,Aluminum Bracket,12\n0002,Steel Washer,6\n0003,Linear Rail,18\n0002,Steel Washer,6\n0003,Linear Rail,17\n0004,Flange Hub,9\n,Unlabeled Bolt,3`;
+const FREE_LIMIT = 25;
+let lastAudit = { headers: [], items: [] };
+
+function parseCsvLine(line) {
+  const out = []; let cur = ''; let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ',') { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseCsvText(text, source) {
+  const cleanText = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = cleanText.split('\n').filter(l => l.trim().length > 0);
+  if (!lines.length) return { headers: [], rows: [] };
+  const headers = parseCsvLine(lines[0]).map(h => h.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cells = parseCsvLine(lines[i]);
+    const rec = {};
+    headers.forEach((h, idx) => { rec[h] = (cells[idx] ?? '').trim(); });
+    rows.push({ source, lineNum: i + 1, values: rec });
+  }
+  return { headers, rows };
+}
+
+function safeCsvCell(v) {
+  const s = String(v ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  return '"' + guarded.replace(/"/g, '""') + '"';
+}
+
+function auditRows(headers, rows, keyCol) {
+  const groups = new Map();
+  const audited = [];
+  const truncated = rows.length > FREE_LIMIT;
+  const slice = rows.slice(0, FREE_LIMIT);
+
+  slice.forEach((r, idx) => {
+    const key = (r.values[keyCol] ?? '').trim();
+    if (!key) {
+      audited.push({ status: 'CONFLICT', reason: 'Missing key', source: r.source, lineNum: r.lineNum, values: r.values });
+      return;
+    }
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+
+  for (const [key, list] of groups.entries()) {
+    const sigs = new Set(list.map(r => headers.map(h => r.values[h] ?? '').join('\x1f')));
+    if (sigs.size === 1) {
+      audited.push({ status: 'KEPT', reason: 'Unique / first exact', source: list[0].source, lineNum: list[0].lineNum, values: list[0].values });
+      list.slice(1).forEach(dup => audited.push({ status: 'DUPLICATE', reason: 'Exact match skipped', source: dup.source, lineNum: dup.lineNum, values: dup.values }));
+    } else {
+      list.forEach(c => audited.push({ status: 'CONFLICT', reason: 'Conflicting values for ' + key, source: c.source, lineNum: c.lineNum, values: c.values }));
+    }
+  }
+  return { audited, truncated, totalInput: rows.length };
+}
+
+function render(filter = 'all') {
+  const panel = document.getElementById('resultPanel');
+  const tbl = document.getElementById('resultTable');
+  panel.hidden = false;
+  const list = filter === 'all' ? lastAudit.items : lastAudit.items.filter(x => x.status === filter);
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  let html = '<thead><tr><th>Status</th><th>Source</th><th>Row</th><th>Reason</th>' +
+    lastAudit.headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>';
+  list.forEach(item => {
+    const cls = item.status === 'KEPT' ? 'b-ok' : (item.status === 'DUPLICATE' ? 'b-dup' : 'b-con');
+    html += `<tr><td><span class="badge ${cls}">${esc(item.status)}</span></td><td>${esc(item.source)}</td><td>${item.lineNum}</td><td>${esc(item.reason)}</td>` +
+      lastAudit.headers.map(h => `<td>${esc(item.values[h] ?? '')}</td>`).join('') + '</tr>';
+  });
+  html += '</tbody>';
+  tbl.innerHTML = html;
+}
+
+async function runAudit() {
+  const keyCol = document.getElementById('keyCol').value.trim();
+  const files = Array.from(document.getElementById('fileInput').files || []);
+  let headerSet = new Set(); let headerOrder = []; let allRows = [];
+
+  if (files.length) {
+    for (const f of files) {
+      const txt = await f.text();
+      const parsed = parseCsvText(txt, f.name);
+      parsed.headers.forEach(h => { if (!headerSet.has(h)) { headerSet.add(h); headerOrder.push(h); } });
+      allRows.push(...parsed.rows);
+    }
+  } else {
+    const parsed = parseCsvText(document.getElementById('csvInput').value, 'pasted.csv');
+    headerOrder = parsed.headers;
+    allRows = parsed.rows;
+  }
+
+  if (!headerOrder.length) return alert('No CSV headers detected.');
+  if (!headerOrder.includes(keyCol)) return alert(`Key column "${keyCol}" not found. Available headers: ${headerOrder.join(', ')}`);
+
+  const { audited, truncated, totalInput } = auditRows(headerOrder, allRows, keyCol);
+  lastAudit = { headers: headerOrder, items: audited };
+  document.getElementById('stTotal').textContent = audited.length;
+  document.getElementById('stClean').textContent = audited.filter(x => x.status === 'KEPT').length;
+  document.getElementById('stDup').textContent = audited.filter(x => x.status === 'DUPLICATE').length;
+  document.getElementById('stCon').textContent = audited.filter(x => x.status === 'CONFLICT').length;
+  document.getElementById('exportBtn').disabled = audited.filter(x => x.status === 'KEPT').length === 0;
+  document.getElementById('truncNote').textContent = truncated
+    ? `Showing first ${FREE_LIMIT} of ${totalInput} rows in the free browser preview. Use BatchDesk Pro Windows EXE ($9) for unlimited rows & mixed .xlsx folders.`
+    : '';
+  render('all');
+}
+
+document.getElementById('runBtn').onclick = runAudit;
+document.getElementById('sampleBtn').onclick = () => {
+  document.getElementById('fileInput').value = '';
+  document.getElementById('keyCol').value = 'OrderID';
+  document.getElementById('csvInput').value = SAMPLE;
+  runAudit();
+};
+document.querySelectorAll('.filter-btn').forEach(b => b.onclick = () => render(b.dataset.filter));
+document.getElementById('exportBtn').onclick = () => {
+  const clean = lastAudit.items.filter(x => x.status === 'KEPT');
+  const lines = [lastAudit.headers.map(safeCsvCell).join(',')];
+  clean.forEach(item => lines.push(lastAudit.headers.map(h => safeCsvCell(item.values[h] ?? '')).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clean_records_utf8bom.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+runAudit();
+</script>
+</body>
+</html>
