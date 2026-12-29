@@ -4,7 +4,7 @@
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-None%20(Stdlib%20Only)-brightgreen.svg)
 
-> **English** · [中文说明](#中文说明)
+> **English** · [中文说明](#中文说明) · **[Try Free In-Browser CSV Checker](https://ljr545.github.io/batchdesk-pro/tool/csv-conflict-checker.html)** · **[Storefront & Live Demos](https://ljr545.github.io/batchdesk-pro/)**
 
 A pure Python standard-library GUI & CLI utility that merges folders of mixed `.xlsx` and `.csv` spreadsheets by header, preserves leading zeros (`0001`), **isolates conflicting IDs instead of silently deleting rows**, neutralizes spreadsheet formula injection, and exports a native 5-sheet `.xlsx` workbook + UTF-8-BOM `.csv` files + an interactive offline HTML audit report.
 
