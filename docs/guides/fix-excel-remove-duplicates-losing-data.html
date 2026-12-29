@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Excel "Remove Duplicates" Silently Drops Conflicting Rows (and How to Fix It)</title>
+<meta name="description" content="Practical guide to merging mismatched Excel (.xlsx) and CSV spreadsheets without silently deleting conflicting IDs or stripping leading zeros like 0001.">
+<link rel="canonical" href="https://ljr545.github.io/batchdesk-pro/guides/fix-excel-remove-duplicates-losing-data.html">
+<meta property="og:title" content="Why Excel Remove Duplicates Silently Drops Conflicting Rows">
+<meta property="og:description" content="Three-state deduplication (Exact Duplicate vs ID Conflict vs Clean), leading-zero protection, and formula-injection defense using Python stdlib or BatchDesk Pro.">
+<meta property="og:image" content="https://ljr545.github.io/batchdesk-pro/assets/batchdesk-cover.png">
+<style>
+  body { margin:0; font:16px/1.72 "Segoe UI",system-ui,sans-serif; color:#142f3b; background:#edf4f2; }
+  main { max-width:780px; margin:36px auto; background:#fff; padding:40px 36px; border-radius:16px; border:1px solid #d6e4df; }
+  h1 { margin:0 0 12px; font-size:30px; line-height:1.25; }
+  h2 { margin:28px 0 10px; font-size:21px; color:#0f5c4a; }
+  p,li { color:#2d4854; }
+  pre { background:#0e222b; color:#d8f2eb; padding:16px; border-radius:10px; overflow-x:auto; font:14px/1.55 Consolas,monospace; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14.5px; }
+  th,td { border:1px solid #dce8e4; padding:9px 11px; text-align:left; }
+  th { background:#e7f3ef; }
+  .cta { background:#f0faf6; border:1px solid #b9e4d3; padding:20px 22px; border-radius:12px; margin:28px 0 8px; }
+  .btn { display:inline-block; background:#149676; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700; margin-right:10px; margin-top:8px; }
+  .btn-alt { background:#0e2a35; }
+  a { color:#0f765c; }
+  @media(max-width:640px){ main { margin:12px; padding:24px 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../">← ForgeFlow Tools</a></p>
+  <h1>Why Excel &ldquo;Remove Duplicates&rdquo; Silently Drops Conflicting Rows (and How to Fix It)</h1>
+  <p>When reconciling weekly exports from multiple teams, Excel&rsquo;s built-in <strong>Remove Duplicates</strong> button (and naive <code>df.drop_duplicates(subset=["OrderID"])</code>) hides a costly accounting bug: it keeps the first row and deletes every later row sharing the same ID, <em>even when quantities or amounts disagree</em>.</p>
+
+  <h2>The 3 Bugs That Break Spreadsheet Merges</h2>
+  <table>
+    <thead><tr><th>Bug</th><th>Example</th><th>Real Impact</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Silent Conflict Loss</strong></td><td>Order <code>0003</code> has Qty <code>18</code> in Sheet A and <code>17</code> in Sheet B</td><td>Excel silently keeps <code>18</code> and erases <code>17</code> with zero warning</td></tr>
+      <tr><td><strong>Lost Leading Zeros</strong></td><td>ID <code>0001</code> imported as number <code>1</code></td><td>VLOOKUP / XLOOKUP mismatches across files</td></tr>
+      <tr><td><strong>Mismatched Column Order</strong></td><td><code>ID, Item, Qty</code> pasted under <code>Item, Qty, ID</code></td><td>Values shift into wrong columns</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The Safer Approach: 3-State Audit Deduplication</h2>
+  <p>Instead of dropping rows by key alone, classify every record sharing a primary key into one of three explicit buckets:</p>
+  <ol>
+    <li><strong>Kept (Clean)</strong> &mdash; Unique key, valid required numeric field.</li>
+    <li><strong>Skipped (Exact Duplicate)</strong> &mdash; Identical key <em>and</em> identical values across every aligned column.</li>
+    <li><strong>Conflict Review (Held Out)</strong> &mdash; Same key, different payload values. Keep <strong>every</strong> conflicting row with its source filename, sheet name, and original row number so a human can decide which one is right.</li>
+  </ol>
+
+  <h2>Minimal Python Concept (Zero External Packages)</h2>
+<pre>from collections import defaultdict
+
+groups = defaultdict(list)
+for row in rows:  # each row includes normalized values + (file, sheet, row_num)
+    groups[row["key"]].append(row)
+
+clean, duplicates, conflicts = [], [], []
+for key, items in groups.items():
+    if not key:
+        conflicts.extend(items)
+        continue
+    signatures = {tuple(item["values"].items()) for item in items}
+    if len(signatures) == 1:
+        clean.append(items[0])
+        duplicates.extend(items[1:])  # identical repeat: safe to skip
+    else:
+        conflicts.extend(items)       # hold ALL rows for human review</pre>
+
+  <p>When exporting back to Excel, write identifiers as literal inline strings (preserving <code>0001</code>) and neutralize CSV cells starting with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code> with a leading apostrophe to prevent formula injection.</p>
+
+  <div class="cta">
+    <strong>Want this ready to run on Windows 10/11?</strong>
+    <p><strong>BatchDesk Pro v1.0</strong> implements this full pipeline locally on mixed <code>.xlsx</code> and <code>.csv</code> folders (UTF-8 / BOM / Windows-1252 / GBK), outputs a 5-sheet Excel workbook + CSVs + an interactive HTML audit report, and never modifies your original files.</p>
+    <a class="btn" href="https://payhip.com/b/C9X5O">Get Windows EXE ($9 on Payhip)</a>
+    <a class="btn btn-alt" href="https://github.com/ljr545/batchdesk-pro">Free MIT Python Source</a>
+    <p style="font-size:13.5px;margin-top:12px;">Preview the exact output before deciding: <a href="../demos/batchdesk-report.html">Live HTML Audit Report Demo →</a></p>
+  </div>
+</main>
+</body>
+</html>
