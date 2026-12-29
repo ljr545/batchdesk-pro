@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Audit Digital PDF-to-Excel Extractions (Keep Leading Zeros &amp; Page Trace)</title>
+<meta name="description" content="Checklist and Python workflow for extracting multi-page digital PDF tables into auditable Excel workbooks with page/table/row tracing and conflict isolation.">
+<link rel="canonical" href="https://ljr545.github.io/batchdesk-pro/guides/extract-digital-pdf-tables-to-excel-audit.html">
+<meta property="og:title" content="How to Audit Digital PDF-to-Excel Extractions">
+<meta property="og:description" content="Keep part numbers like 00017 intact, trace every row back to its PDF page, and flag conflicting IDs and missing cells.">
+<meta property="og:image" content="https://ljr545.github.io/batchdesk-pro/assets/pdf-cover.png">
+<style>
+  body { margin:0; font:16px/1.72 "Segoe UI",system-ui,sans-serif; color:#142f3b; background:#edf4f2; }
+  main { max-width:780px; margin:36px auto; background:#fff; padding:40px 36px; border-radius:16px; border:1px solid #d6e4df; }
+  h1 { margin:0 0 12px; font-size:30px; line-height:1.25; }
+  h2 { margin:28px 0 10px; font-size:21px; color:#0f5c4a; }
+  p,li { color:#2d4854; }
+  .cta { background:#f0faf6; border:1px solid #b9e4d3; padding:20px 22px; border-radius:12px; margin:28px 0 8px; }
+  .btn { display:inline-block; background:#149676; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:700; margin-right:10px; margin-top:8px; }
+  .btn-alt { background:#0e2a35; }
+  a { color:#0f765c; }
+  @media(max-width:640px){ main { margin:12px; padding:24px 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../">← ForgeFlow Tools</a></p>
+  <h1>How to Audit Digital PDF-to-Excel Extractions Without Losing Part Numbers</h1>
+  <p>Generic online PDF-to-Excel converters look convenient until you open the spreadsheet and discover three silent errors: part code <code>00017</code> turned into <code>17</code>, a page with a different table header got stacked into the wrong columns, and two rows sharing the same Part ID disagreed on quantity with no page reference.</p>
+
+  <h2>4-Step Audit Checklist for Digital PDF Tables</h2>
+  <ol>
+    <li><strong>Keep your PDF local &amp; read-only.</strong> Never upload confidential invoices or parts lists to random web converters.</li>
+    <li><strong>Attach source provenance to every row.</strong> Store <code>page</code>, <code>table_index</code>, and <code>row_index</code> as integers right beside extracted cells so QA takes seconds instead of scrolling.</li>
+    <li><strong>Export source values as literal text.</strong> XLSX <code>inlineStr</code> cells keep leading zeros and avoid Excel formula interpretation on values beginning with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code>.</li>
+    <li><strong>Isolate exceptions into separate tabs.</strong> Keep <code>Clean</code>, <code>All rows</code>, <code>Issues</code> (schema mismatches, blank fields, conflict groups, no-table pages), and <code>Captured</code> raw JSON cells separated.</li>
+  </ol>
+
+  <h2>Clear Scope &amp; Honest Limits</h2>
+  <p>This workflow targets <strong>unencrypted digital PDFs with selectable text and simple single-row headers</strong> (ruled grid tables via <code>pdfplumber</code> or literal pipe-separated text tables via <code>pypdf</code>). Scanned PDFs, handwriting OCR, merged headers, and nested layouts require separate tooling and manual verification.</p>
+
+  <div class="cta">
+    <strong>Try the Digital PDF Table Extractor (Python 3.12 Source Kit)</strong>
+    <p>Includes <code>extract.py</code>, <code>workbook.py</code> (stdlib-only XLSX/CSV/HTML writer), Windows picker launcher <code>Run.cmd</code>, 3-page fictional <code>sample.pdf</code>, unit tests, and a ready-to-inspect example run. Honest note: requires Python 3.12 + <code>pdfplumber</code>/<code>pypdf</code> (not a standalone EXE or OCR service).</p>
+    <a class="btn" href="https://payhip.com/b/kDEIV">Get Source Kit ($7 on Payhip)</a>
+    <a class="btn btn-alt" href="../demos/pdf-extractor-report.html">Inspect 3-Page Sample Output</a>
+  </div>
+</main>
+</body>
+</html>
