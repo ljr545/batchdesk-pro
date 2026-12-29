@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForgeFlow Tools — Offline Excel/CSV &amp; PDF Automation + 3D Printable STLs</title>
+<meta name="description" content="Zero-cloud Windows utilities for merging Excel/CSV spreadsheets without losing leading zeros or conflicting rows, extracting digital PDF tables to Excel, and support-free 3D printable desk organizer STLs.">
+<style>
+  :root {
+    --bg: #0b1c24;
+    --surface: #112a34;
+    --card: #f6faf8;
+    --ink: #122a33;
+    --muted: #4b6570;
+    --accent: #149676;
+    --accent-dark: #0f765c;
+    --mint: #7ef0cb;
+    --line: #d6e4df;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #edf4f2; }
+  a { color: var(--accent-dark); }
+  .hero { background: linear-gradient(135deg, #0b1c24 0%, #113440 100%); color: #fff; padding: 64px 24px 56px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .kicker { font: 600 13px/1.2 Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); }
+  h1 { margin: 14px 0 12px; font-size: clamp(32px, 5vw, 48px); line-height: 1.12; letter-spacing: -.02em; }
+  .lead { max-width: 680px; font-size: 18px; color: #d3e5e8; margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; transition: transform .12s ease, background .12s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--mint); color: #092026; }
+  .btn-secondary { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+  main { padding: 44px 24px 64px; }
+  h2 { font-size: 26px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 26px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0f252e; }
+  .card-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+  .badge { font: 700 12px/1 Consolas, monospace; color: var(--accent-dark); background: #d6f3e8; display: inline-block; padding: 5px 9px; border-radius: 6px; margin-bottom: 10px; width: fit-content; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; }
+  .card p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e7f0ed; padding-top: 14px; margin-top: auto; }
+  .price { font-size: 22px; font-weight: 800; color: var(--ink); }
+  .buy { background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .buy:hover { background: var(--accent-dark); }
+  .demo-link { font-size: 13.5px; margin: 0 0 14px; display: inline-block; font-weight: 600; }
+  .trust { margin-top: 40px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .trust h4 { margin: 0 0 6px; font-size: 16px; }
+  .trust p { margin: 0; font-size: 14px; color: var(--muted); }
+  footer { padding: 26px 24px 48px; color: var(--muted); font-size: 13.5px; text-align: center; }
+  @media (max-width: 900px) { .grid, .trust { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">ForgeFlow Tools · Local-First Windows Utilities &amp; CAD</div>
+    <h1>Stop losing rows, leading zeros, or hours to manual spreadsheets.</h1>
+    <p class="lead">Offline Windows tools for Excel/CSV merging &amp; conflict auditing, digital PDF table extraction, and mathematically verified support-free 3D printable desk organizers. Zero cloud uploads, zero subscriptions.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#products">Browse Tools &amp; Downloads</a>
+      <a class="btn btn-secondary" href="https://github.com/ljr545/batchdesk-pro">GitHub Source (MIT)</a>
+      <a class="btn btn-secondary" href="demos/batchdesk-report.html">Live Audit Report Demo</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="products">
+    <h2>Instant Downloads (PayPal Checkout via Payhip)</h2>
+    <p class="sub">Every tool is tested locally on Windows 11 with fictional sample datasets. Clear scope, honest requirements, no hidden fees.</p>
+    <div class="grid">
+      <article class="card">
+        <img src="assets/batchdesk-cover.png" alt="BatchDesk Pro Excel and CSV Merger">
+        <div class="card-body">
+          <span class="badge">WINDOWS EXE · NO PYTHON NEEDED</span>
+          <h3>BatchDesk Pro v1.0 — Excel &amp; CSV Merger + Conflict Auditor</h3>
+          <p>Merge folders of mismatched .xlsx and .csv files locally. Preserves leading zeros (0001), isolates conflicting IDs into a dedicated review tab instead of silently dropping rows, and exports a 5-sheet workbook + CSV + interactive HTML audit report.</p>
+          <a class="demo-link" href="demos/batchdesk-report.html">Inspect live interactive HTML demo →</a>
+          <div class="price-row">
+            <span class="price">$9</span>
+            <a class="buy" href="https://payhip.com/b/C9X5O">Get on Payhip</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="assets/pdf-cover.png" alt="Digital PDF Table Extractor to Clean Excel">
+        <div class="card-body">
+          <span class="badge">PYTHON 3.12 SOURCE KIT</span>
+          <h3>Digital PDF Table Extractor to Clean Excel</h3>
+          <p>Extract multi-page ruled or pipe-separated tables from selectable digital PDFs into auditable .xlsx/CSV workbooks with exact page/table/row tracing, leading-zero protection, and conflict flags. Requires Python + pdfplumber/pypdf (not scanned OCR / not an EXE).</p>
+          <a class="demo-link" href="demos/pdf-extractor-report.html">Inspect 3-page sample output →</a>
+          <div class="price-row">
+            <span class="price">$7</span>
+            <a class="buy" href="https://payhip.com/b/kDEIV">Get on Payhip</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="assets/stl-cover.png" alt="3-in-1 Desk Organizer 3D Printable STL Pack">
+        <div class="card-body">
+          <span class="badge">3 ORIGINAL STL MODELS · 0 SUPPORTS</span>
+          <h3>3-in-1 Desk Organizer 3D Printable STL Pack</h3>
+          <p>Clamp-on 22mm 5-slot cable comb, minimalist 62° one-piece phone/tablet stand, and stepped USB-A / SD / MicroSD desk caddy (0.3mm FDM clearance). All meshes verified watertight 2-manifold binary STLs with renders and JSON verification report.</p>
+          <span class="demo-link" style="color:var(--muted)">PLA / PLA+ / PETG · Zero supports</span>
+          <div class="price-row">
+            <span class="price">$5</span>
+            <a class="buy" href="https://payhip.com/b/HcA4n">Get on Payhip</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="trust" aria-label="Transparency and Engineering Notes">
+      <div>
+        <h4>100% Local &amp; Read-Only Source Safety</h4>
+        <p>Your spreadsheets and PDFs never leave your PC. Originals are only read; every run outputs a fresh timestamped result folder.</p>
+      </div>
+      <div>
+        <h4>Open-Source Option (MIT)</h4>
+        <p>Developers comfortable with Python can run the zero-dependency <a href="https://github.com/ljr545/batchdesk-pro">BatchDesk Pro source code</a> for free under MIT license, including unit tests and 5 sample spreadsheets.</p>
+      </div>
+      <div>
+        <h4>China &amp; Custom Automation</h4>
+        <p>Users in China can find the Chinese standalone EXE on Xianyu (search <code>Excel批量合并去重工具Windows绿色免安装</code>). Custom rules and automated scripts are developed with AI assistance and locally tested.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  ForgeFlow Tools · All sample data shown on this site is fictional. Built with AI assistance and verified locally on Windows 11. · <a href="https://github.com/ljr545/batchdesk-pro">GitHub</a> · <a href="https://github.com/ljr545/batchdesk-pro/releases/tag/v1.0.0">Release v1.0.0</a>
+</footer>
+</body>
+</html>
