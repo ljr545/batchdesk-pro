@@ -88,7 +88,7 @@
       <div class="btn-row">
         <button class="btn-ghost" id="sampleBtn">Reset Fictional Sample</button>
         <button class="btn-ghost" id="exportBtn" disabled>Download Clean CSV (UTF-8 BOM)</button>
-        <span class="note" id="limitNote">Free browser preview audits up to 25 rows per run (all processing stays in RAM).</span>
+        <span class="note" id="limitNote">Preview up to 25 rows. Export is available for inputs of 25 rows or fewer. When opening a CSV, import ID columns as text to preserve zeros.</span>
       </div>
     </section>
 
@@ -111,7 +111,7 @@
 
     <section class="upsell">
       <div>
-        <h3>Need unlimited rows, mixed .xlsx + .csv folders, and native 5-sheet Excel exports?</h3>
+        <h3>Need a full export from larger CSV and Excel folders?</h3>
         <p><strong>BatchDesk Pro v1.0</strong> runs natively on Windows 10/11 with zero Python needed: processes entire folders of Excel &amp; CSV files (auto-detecting UTF-8 / BOM / Windows-1252 / GBK), flags conflicts with source filename + sheet + row number, protects leading zeros &amp; blocks formula injection, and outputs a 5-tab <code>.xlsx</code> + interactive HTML report.</p>
       </div>
       <a class="btn btn-buy" href="https://payhip.com/b/C9X5O">Get Windows EXE ($9)</a>
@@ -124,71 +124,74 @@ const SAMPLE = `OrderID,Item,Qty\n0001,Aluminum Bracket,12\n0002,Steel Washer,6\
 const FREE_LIMIT = 25;
 let lastAudit = { headers: [], items: [] };
 
-function parseCsvLine(line) {
-  const out = []; let cur = ''; let q = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (q) {
-      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-      else if (ch === '"') q = false;
-      else cur += ch;
-    } else {
-      if (ch === '"') q = true;
-      else if (ch === ',') { out.push(cur); cur = ''; }
-      else cur += ch;
-    }
-  }
-  out.push(cur);
-  return out;
-}
-
 function parseCsvText(text, source) {
-  const cleanText = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const lines = cleanText.split('\n').filter(l => l.trim().length > 0);
-  if (!lines.length) return { headers: [], rows: [] };
-  const headers = parseCsvLine(lines[0]).map(h => h.trim());
+  const input = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  let headers = [], cells = [], cell = '', quoted = false, closed = false;
+  let line = 1, first = 1;
   const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cells = parseCsvLine(lines[i]);
-    const rec = {};
-    headers.forEach((h, idx) => { rec[h] = (cells[idx] ?? '').trim(); });
-    rows.push({ source, lineNum: i + 1, values: rec });
+  function problem(message) { throw Error(source + ', line ' + first + ': ' + message); }
+  function endCell() { cells.push(cell.trim()); cell = ''; closed = false; }
+  function endRecord() {
+    if (!cells.length && !cell.trim() && !closed) { cell = ''; return; }
+    endCell();
+    if (!headers.length) {
+      if (cells.some(h => !h) || new Set(cells).size !== cells.length) problem('Blank or repeated column name.');
+      headers = cells;
+    } else {
+      if (cells.length !== headers.length) problem('Expected ' + headers.length + ' fields, found ' + cells.length + '.');
+      const values = Object.create(null);
+      headers.forEach((h, i) => { values[h] = cells[i]; });
+      rows.push({source, lineNum: first, values});
+    }
+    cells = [];
   }
-  return { headers, rows };
+  for (let i = 0; i < input.length; i++) {
+    const c = input[i];
+    if (quoted) {
+      if (c === '"' && input[i+1] === '"') { cell += '"'; i++; }
+      else if (c === '"') { quoted = false; closed = true; }
+      else { cell += c; if (c === '\n') line++; }
+    } else if (c === ',') endCell();
+    else if (c === '\n') { endRecord(); first = ++line; }
+    else if (closed) { if (!/[ \t]/.test(c)) problem('Unexpected text after closing quote.'); }
+    else if (c === '"') {
+      if (cell.trim()) problem('Unexpected quote inside a field.');
+      cell = ''; quoted = true;
+    } else cell += c;
+  }
+  if (quoted) problem('Unclosed quoted field.');
+  endRecord();
+  return {headers, rows};
 }
 
-function safeCsvCell(v) {
-  const s = String(v ?? '');
-  const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+function safeCsvCell(value) {
+  const s = String(value ?? '');
+  const guarded = /^\s*[=+\-@＝＋－＠]/.test(s) || /^[\t\r\n]/.test(s) ? "'" + s : s;
   return '"' + guarded.replace(/"/g, '""') + '"';
 }
 
 function auditRows(headers, rows, keyCol) {
+  const preview = rows.slice(0, FREE_LIMIT);
+  const keyOf = r => (r.values[keyCol] ?? '').trim();
+  const signature = r => JSON.stringify(headers.map(h => r.values[h] ?? ''));
   const groups = new Map();
-  const audited = [];
-  const truncated = rows.length > FREE_LIMIT;
-  const slice = rows.slice(0, FREE_LIMIT);
-
-  slice.forEach((r, idx) => {
-    const key = (r.values[keyCol] ?? '').trim();
-    if (!key) {
-      audited.push({ status: 'CONFLICT', reason: 'Missing key', source: r.source, lineNum: r.lineNum, values: r.values });
-      return;
-    }
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(r);
-  });
-
-  for (const [key, list] of groups.entries()) {
-    const sigs = new Set(list.map(r => headers.map(h => r.values[h] ?? '').join('\x1f')));
-    if (sigs.size === 1) {
-      audited.push({ status: 'KEPT', reason: 'Unique / first exact', source: list[0].source, lineNum: list[0].lineNum, values: list[0].values });
-      list.slice(1).forEach(dup => audited.push({ status: 'DUPLICATE', reason: 'Exact match skipped', source: dup.source, lineNum: dup.lineNum, values: dup.values }));
-    } else {
-      list.forEach(c => audited.push({ status: 'CONFLICT', reason: 'Conflicting values for ' + key, source: c.source, lineNum: c.lineNum, values: c.values }));
-    }
+  // Keep signatures for visible keys only, but check these keys against every input row.
+  for (const r of preview) {
+    const k = keyOf(r);
+    if (k && !groups.has(k)) groups.set(k, {first:r, signature:signature(r), conflict:false});
   }
-  return { audited, truncated, totalInput: rows.length };
+  for (const r of rows) {
+    const g = groups.get(keyOf(r));
+    if (g && !g.conflict && signature(r) !== g.signature) g.conflict = true;
+  }
+  const audited = preview.map(r => {
+    const k = keyOf(r), g = groups.get(k);
+    if (!k) return {...r, status:'CONFLICT', reason:'Missing key'};
+    if (g.conflict) return {...r, status:'CONFLICT', reason:'Conflicting values for ' + k};
+    if (g.first !== r) return {...r, status:'DUPLICATE', reason:'Exact match skipped'};
+    return {...r, status:'KEPT', reason:'Unique / first exact'};
+  });
+  return {audited, truncated:rows.length > FREE_LIMIT, totalInput:rows.length};
 }
 
 function render(filter = 'all') {
@@ -208,7 +211,24 @@ function render(filter = 'all') {
   tbl.innerHTML = html;
 }
 
+let generation = 0;
+function clearAudit() {
+  generation++;
+  lastAudit = {headers: [], items: []};
+  document.getElementById('exportBtn').disabled = true;
+  document.getElementById('resultPanel').hidden = true;
+  document.getElementById('resultTable').innerHTML = '';
+}
+for (const id of ['csvInput', 'keyCol', 'fileInput']) {
+  document.getElementById(id).addEventListener(id === 'fileInput' ? 'change' : 'input', clearAudit);
+}
 async function runAudit() {
+  clearAudit();
+  const ticket = generation;
+  try { await calculate(ticket); }
+  catch (e) { if (ticket === generation) { clearAudit(); alert(e.message); } }
+}
+async function calculate(ticket) {
   const keyCol = document.getElementById('keyCol').value.trim();
   const files = Array.from(document.getElementById('fileInput').files || []);
   let headerSet = new Set(); let headerOrder = []; let allRows = [];
@@ -216,9 +236,12 @@ async function runAudit() {
   if (files.length) {
     for (const f of files) {
       const txt = await f.text();
+      if (ticket !== generation) return;
+      if (txt.includes('\uFFFD')) throw Error('Please use a UTF-8 CSV file.');
       const parsed = parseCsvText(txt, f.name);
       parsed.headers.forEach(h => { if (!headerSet.has(h)) { headerSet.add(h); headerOrder.push(h); } });
-      allRows.push(...parsed.rows);
+      if (!parsed.headers.includes(keyCol)) throw Error(f.name + ': key column not found.');
+      for (const row of parsed.rows) allRows.push(row);
     }
   } else {
     const parsed = parseCsvText(document.getElementById('csvInput').value, 'pasted.csv');
@@ -230,14 +253,14 @@ async function runAudit() {
   if (!headerOrder.includes(keyCol)) return alert(`Key column "${keyCol}" not found. Available headers: ${headerOrder.join(', ')}`);
 
   const { audited, truncated, totalInput } = auditRows(headerOrder, allRows, keyCol);
-  lastAudit = { headers: headerOrder, items: audited };
+  lastAudit = { headers: headerOrder, items: audited, truncated };
   document.getElementById('stTotal').textContent = audited.length;
   document.getElementById('stClean').textContent = audited.filter(x => x.status === 'KEPT').length;
   document.getElementById('stDup').textContent = audited.filter(x => x.status === 'DUPLICATE').length;
   document.getElementById('stCon').textContent = audited.filter(x => x.status === 'CONFLICT').length;
-  document.getElementById('exportBtn').disabled = audited.filter(x => x.status === 'KEPT').length === 0;
+  document.getElementById('exportBtn').disabled = truncated || audited.filter(x => x.status === 'KEPT').length === 0;
   document.getElementById('truncNote').textContent = truncated
-    ? `Showing first ${FREE_LIMIT} of ${totalInput} rows in the free browser preview. Use BatchDesk Pro Windows EXE ($9) for unlimited rows & mixed .xlsx folders.`
+    ? `Preview of ${FREE_LIMIT} of ${totalInput} rows. Visible IDs were checked against the whole input. Export is disabled to prevent a partial file.`
     : '';
   render('all');
 }
@@ -251,6 +274,7 @@ document.getElementById('sampleBtn').onclick = () => {
 };
 document.querySelectorAll('.filter-btn').forEach(b => b.onclick = () => render(b.dataset.filter));
 document.getElementById('exportBtn').onclick = () => {
+  if (lastAudit.truncated || !lastAudit.items.length) return;
   const clean = lastAudit.items.filter(x => x.status === 'KEPT');
   const lines = [lastAudit.headers.map(safeCsvCell).join(',')];
   clean.forEach(item => lines.push(lastAudit.headers.map(h => safeCsvCell(item.values[h] ?? '')).join(',')));
