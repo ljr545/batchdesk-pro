@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Bilingual SRT Merger, Time-Shifter &amp; Cleaner — Offline Browser Tool</title>
+<meta name="description" content="Merge two SRT subtitle files into a bilingual SRT, shift subtitle timing by milliseconds, fix dot/comma timestamps, detect overlaps, and strip HTML/ASS tags 100% locally in your browser.">
+<link rel="canonical" href="https://ljr545.github.io/batchdesk-pro/tool/srt-bilingual-cleaner.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Bilingual SRT Merger, Time-Shifter &amp; Cleaner">
+<meta property="og:description" content="100% client-side SRT subtitle tool: merge EN/ZH bilingual subtitles, shift timing, normalize timestamps, and detect overlaps without uploading files.">
+<meta property="og:url" content="https://ljr545.github.io/batchdesk-pro/tool/srt-bilingual-cleaner.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Free Bilingual SRT Merger, Time-Shifter & Cleaner","applicationCategory":"MultimediaApplication","operatingSystem":"Any (Browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://ljr545.github.io/batchdesk-pro/tool/srt-bilingual-cleaner.html"}
+</script>
+<style>
+  :root {
+    --bg: #0b1c24;
+    --ink: #122a33;
+    --muted: #4b6570;
+    --accent: #149676;
+    --accent-dark: #0f765c;
+    --mint: #7ef0cb;
+    --line: #d6e4df;
+    --warn-bg: #fff5e5;
+    --warn-ink: #8a4b00;
+    --ok-bg: #e3f7ef;
+    --ok-ink: #0c614b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15.5px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #edf4f2; }
+  a { color: var(--accent-dark); }
+  header { background: linear-gradient(135deg, #0b1c24 0%, #113440 100%); color: #fff; padding: 34px 24px 30px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; margin-bottom: 14px; }
+  .nav a { color: var(--mint); text-decoration: none; font-weight: 600; }
+  h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 34px); line-height: 1.18; }
+  .lead { margin: 0; color: #d3e5e8; max-width: 760px; font-size: 15.5px; }
+  main { padding: 28px 24px 56px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  label.title { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+  textarea { width: 100%; min-height: 190px; padding: 12px; border: 1px solid #c5d8d2; border-radius: 10px; font: 13px/1.5 Consolas, "Courier New", monospace; resize: vertical; background: #fbfdfc; color: var(--ink); }
+  .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  input[type="file"] { font-size: 13px; max-width: 100%; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e7f0ed; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+  .field input[type="number"], .field select { padding: 8px 10px; border: 1px solid #c5d8d2; border-radius: 8px; font-size: 14px; background: #fff; }
+  .checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 14px; padding: 6px 0; }
+  .checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  button, .cta-btn { border: 0; border-radius: 9px; padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: #e6f2ee; color: var(--ink); }
+  .btn-ghost:hover { background: #d5e8e2; }
+  .btn-dark { background: #0b1c24; color: #fff; }
+  .btn-dark:hover { background: #163744; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: #f4faf7; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 22px; color: var(--ink); }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .notice { padding: 11px 14px; border-radius: 9px; font-size: 13.5px; margin-bottom: 14px; display: none; }
+  .notice.warn { background: var(--warn-bg); color: var(--warn-ink); display: block; }
+  .notice.ok { background: var(--ok-bg); color: var(--ok-ink); display: block; }
+  .upsell { background: linear-gradient(135deg, #0d2630 0%, #144350 100%); color: #fff; border-radius: 14px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  .upsell h2 { margin: 0 0 6px; font-size: 21px; }
+  .upsell p { margin: 0; color: #cfe3e7; max-width: 660px; font-size: 14.5px; }
+  .upsell .cta-btn { background: var(--mint); color: #082026; white-space: nowrap; }
+  .upsell .cta-btn:hover { background: #9bf5d7; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 24px 40px; }
+  @media (max-width: 820px) { .grid-2, .stats { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="../index.html">← ForgeFlow Tools Home</a>
+      <a href="csv-conflict-checker.html">Free CSV Conflict Checker</a>
+      <a href="https://github.com/ljr545/batchdesk-pro">GitHub</a>
+    </nav>
+    <h1>Free Bilingual SRT Merger, Time-Shifter &amp; Cleaner</h1>
+    <p class="lead">Runs 100% locally in your browser — your subtitle files never leave your device. Shift timing (±ms), merge two tracks (e.g. English + Chinese), normalize malformed timestamps, strip HTML/ASS tags, and spot overlaps before burning subtitles into video.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="panel">
+      <div class="grid-2">
+        <div>
+          <div class="file-row">
+            <label class="title" for="primaryInput">Track A — Primary SRT (required)</label>
+            <input type="file" id="primaryFile" accept=".srt,.txt">
+          </div>
+          <textarea id="primaryInput" placeholder="Paste SRT content or choose a .srt file...&#10;&#10;1&#10;00:00:01,000 --> 00:00:03,500&#10;Hello everyone, welcome to the demo."></textarea>
+        </div>
+        <div>
+          <div class="file-row">
+            <label class="title" for="secondaryInput">Track B — Secondary SRT (optional, for bilingual merge)</label>
+            <input type="file" id="secondaryFile" accept=".srt,.txt">
+          </div>
+          <textarea id="secondaryInput" placeholder="Optional second language SRT (e.g. Chinese) to merge with Track A..."></textarea>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="shiftMs">Time Shift (ms)</label>
+          <input type="number" id="shiftMs" value="0" step="100" style="width:140px">
+        </div>
+        <div class="field">
+          <label for="mergeOrder">Bilingual Line Order</label>
+          <select id="mergeOrder">
+            <option value="ab">Track A on top / Track B below</option>
+            <option value="ba">Track B on top / Track A below</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="minOverlapMs">Merge Match Tolerance (ms)</label>
+          <input type="number" id="minOverlapMs" value="300" min="0" step="50" style="width:150px">
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="stripTags" checked> Strip HTML/ASS tags (&lt;i&gt;, {\an8})</label>
+          <label><input type="checkbox" id="fixOverlaps"> Auto-trim overlapping end times</label>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="btn-primary" id="runBtn" type="button">Process &amp; Clean SRT</button>
+        <button class="btn-ghost" id="sampleBtn" type="button">Load Bilingual Sample</button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <section class="panel" id="resultPanel">
+      <div class="stats">
+        <div class="stat"><b id="statCues">0</b><span>Output Cues</span></div>
+        <div class="stat"><b id="statMerged">0</b><span>Bilingual Matched</span></div>
+        <div class="stat"><b id="statOverlaps">0</b><span>Overlaps Found</span></div>
+        <div class="stat"><b id="statFixes">0</b><span>Formatting Fixes</span></div>
+      </div>
+      <div id="statusNotice" class="notice"></div>
+      <div class="file-row">
+        <label class="title" for="outputSrt">Cleaned / Merged SRT Output (UTF-8)</label>
+        <div class="btns" style="margin-top:0">
+          <button class="btn-ghost" id="copyBtn" type="button">Copy Output</button>
+          <button class="btn-dark" id="downloadBtn" type="button">Download .srt</button>
+        </div>
+      </div>
+      <textarea id="outputSrt" readonly placeholder="Processed SRT output will appear here..."></textarea>
+    </section>
+
+    <section class="upsell">
+      <div>
+        <h2>Need batch video cutting, audio normalization, or crisp FFmpeg subtitle burn-in?</h2>
+        <p>This browser tool handles single SRT cleanup for free. If you have 3–15 videos to batch-process, need styled bilingual ASS/SRT hardcoding for YouTube/TikTok/courses, or want a reusable Windows FFmpeg script, order directly on Fiverr starting at $15.</p>
+      </div>
+      <a class="cta-btn" href="https://www.fiverr.com/jinyonggu/batch-process-videos-and-bilingual-srt-subtitles-with-ffmpeg" target="_blank" rel="noopener">Order FFmpeg &amp; SRT Service ($15+) →</a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  100% Client-Side JavaScript · Zero Upload · Also need <a href="https://www.fiverr.com/jinyonggu/build-python-automation-scripts-for-excel-csv-and-pdf-files" target="_blank" rel="noopener">Python Excel/CSV/PDF Automation ($15+)</a> or <a href="https://www.fiverr.com/jinyonggu/extract-digital-pdf-tables-into-clean-excel-and-csv-files" target="_blank" rel="noopener">Digital PDF Table Extraction ($15+)</a>?
+</footer>
+
+<script>
+// SRT_ENGINE_START
+function parseTimestampMs(raw) {
+  const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})$/);
+  if (!m) return null;
+  const hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  const ss = parseInt(m[3], 10);
+  const ms = parseInt(m[4].padEnd(3, '0'), 10);
+  if (mm > 59 || ss > 59) return null;
+  return (((hh * 60 + mm) * 60) + ss) * 1000 + ms;
+}
+
+function formatTimestampMs(totalMs) {
+  const safe = Math.max(0, Math.round(totalMs));
+  const ms = safe % 1000;
+  const totalSec = Math.floor(safe / 1000);
+  const ss = totalSec % 60;
+  const totalMin = Math.floor(totalSec / 60);
+  const mm = totalMin % 60;
+  const hh = Math.floor(totalMin / 60);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const pad3 = (n) => String(n).padStart(3, '0');
+  return `${pad2(hh)}:${pad2(mm)}:${pad2(ss)},${pad3(ms)}`;
+}
+
+function cleanCueText(text, stripTags) {
+  let out = String(text || '');
+  let changed = false;
+  if (stripTags) {
+    const stripped = out.replace(/\{\\[^}]*\}/g, '').replace(/<\/?[a-zA-Z][^>]*>/g, '');
+    if (stripped !== out) changed = true;
+    out = stripped;
+  }
+  const lines = out.split('\n').map((l) => l.trim()).filter(Boolean);
+  const joined = lines.join('\n');
+  if (joined !== out.trim()) changed = true;
+  return { text: joined, changed };
+}
+
+function parseSrt(rawText, options = {}) {
+  const stripTags = Boolean(options.stripTags);
+  let fixes = 0;
+  let text = String(rawText || '');
+  if (text.startsWith('\uFEFF')) {
+    text = text.slice(1);
+    fixes += 1;
+  }
+  text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const blocks = text.trim().split(/\n\s*\n+/);
+  const cues = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').map((l) => l.trimEnd());
+    if (!lines.length) continue;
+    let timeLineIdx = lines.findIndex((l) => l.includes('-->'));
+    if (timeLineIdx === -1) continue;
+    const timeLine = lines[timeLineIdx];
+    if (timeLine.includes('.')) fixes += 1;
+    const parts = timeLine.split('-->');
+    if (parts.length < 2) continue;
+    const startMs = parseTimestampMs(parts[0]);
+    const endMs = parseTimestampMs(parts[1].trim().split(/\s+/)[0]);
+    if (startMs === null || endMs === null) continue;
+    const rawBody = lines.slice(timeLineIdx + 1).join('\n');
+    const cleaned = cleanCueText(rawBody, stripTags);
+    if (cleaned.changed) fixes += 1;
+    if (!cleaned.text) {
+      fixes += 1;
+      continue;
+    }
+    const fixedEnd = endMs <= startMs ? startMs + 500 : endMs;
+    if (fixedEnd !== endMs) fixes += 1;
+    cues.push({ startMs, endMs: fixedEnd, text: cleaned.text });
+  }
+  cues.sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  return { cues, fixes };
+}
+
+function shiftCues(cues, shiftMs) {
+  const delta = Number(shiftMs) || 0;
+  let clamped = 0;
+  const shifted = cues.map((c) => {
+    let s = c.startMs + delta;
+    let e = c.endMs + delta;
+    if (s < 0) {
+      const dur = Math.max(100, c.endMs - c.startMs);
+      s = 0;
+      e = Math.max(dur, e);
+      clamped += 1;
+    }
+    if (e <= s) e = s + 100;
+    return { startMs: s, endMs: e, text: c.text };
+  });
+  return { cues: shifted, clamped };
+}
+
+function mergeBilingual(primaryCues, secondaryCues, order = 'ab', toleranceMs = 300) {
+  if (!secondaryCues.length) {
+    return { cues: primaryCues.map((c) => ({ ...c })), matchedCount: 0 };
+  }
+  const used = new Set();
+  let matchedCount = 0;
+  const merged = primaryCues.map((p) => {
+    let bestIdx = -1;
+    let bestScore = -1;
+    for (let i = 0; i < secondaryCues.length; i += 1) {
+      if (used.has(i)) continue;
+      const s = secondaryCues[i];
+      const overlap = Math.min(p.endMs, s.endMs) - Math.max(p.startMs, s.startMs);
+      const startDiff = Math.abs(p.startMs - s.startMs);
+      if (overlap > 0 || startDiff <= toleranceMs) {
+        const score = overlap > 0 ? overlap + 10000 - startDiff : (toleranceMs - startDiff);
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+    }
+    if (bestIdx === -1) return { ...p };
+    used.add(bestIdx);
+    matchedCount += 1;
+    const sec = secondaryCues[bestIdx];
+    const combined = order === 'ba' ? `${sec.text}\n${p.text}` : `${p.text}\n${sec.text}`;
+    return { startMs: p.startMs, endMs: p.endMs, text: combined };
+  });
+  return { cues: merged, matchedCount };
+}
+
+function checkAndFixOverlaps(cues, autoFix) {
+  let overlaps = 0;
+  const out = cues.map((c) => ({ ...c }));
+  for (let i = 0; i < out.length - 1; i += 1) {
+    if (out[i].endMs > out[i + 1].startMs) {
+      overlaps += 1;
+      if (autoFix) {
+        out[i].endMs = Math.max(out[i].startMs + 50, out[i + 1].startMs - 1);
+      }
+    }
+  }
+  return { cues: out, overlaps };
+}
+
+function formatSrt(cues) {
+  return cues
+    .map((c, idx) => `${idx + 1}\n${formatTimestampMs(c.startMs)} --> ${formatTimestampMs(c.endMs)}\n${c.text}`)
+    .join('\n\n') + (cues.length ? '\n' : '');
+}
+
+function processSrtPipeline(primaryRaw, secondaryRaw, opts = {}) {
+  const p = parseSrt(primaryRaw, opts);
+  const s = secondaryRaw && secondaryRaw.trim() ? parseSrt(secondaryRaw, opts) : { cues: [], fixes: 0 };
+  const merged = mergeBilingual(p.cues, s.cues, opts.mergeOrder || 'ab', opts.minOverlapMs ?? 300);
+  const shifted = shiftCues(merged.cues, opts.shiftMs || 0);
+  const overlapRes = checkAndFixOverlaps(shifted.cues, Boolean(opts.fixOverlaps));
+  return {
+    srt: formatSrt(overlapRes.cues),
+    cueCount: overlapRes.cues.length,
+    matchedCount: merged.matchedCount,
+    overlaps: overlapRes.overlaps,
+    fixes: p.fixes + s.fixes + shifted.clamped + (opts.fixOverlaps ? overlapRes.overlaps : 0),
+    clamped: shifted.clamped
+  };
+}
+// SRT_ENGINE_END
+
+if (typeof document !== 'undefined') {
+  const primaryInput = document.getElementById('primaryInput');
+  const secondaryInput = document.getElementById('secondaryInput');
+  const outputSrt = document.getElementById('outputSrt');
+  const statusNotice = document.getElementById('statusNotice');
+
+  function bindFile(inputId, targetEl) {
+    document.getElementById(inputId).addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { targetEl.value = String(reader.result || ''); };
+      reader.readAsText(f, 'UTF-8');
+    });
+  }
+  bindFile('primaryFile', primaryInput);
+  bindFile('secondaryFile', secondaryInput);
+
+  function runProcess() {
+    const res = processSrtPipeline(primaryInput.value, secondaryInput.value, {
+      shiftMs: Number(document.getElementById('shiftMs').value) || 0,
+      mergeOrder: document.getElementById('mergeOrder').value,
+      minOverlapMs: Number(document.getElementById('minOverlapMs').value) || 0,
+      stripTags: document.getElementById('stripTags').checked,
+      fixOverlaps: document.getElementById('fixOverlaps').checked
+    });
+    outputSrt.value = res.srt;
+    document.getElementById('statCues').textContent = res.cueCount;
+    document.getElementById('statMerged').textContent = res.matchedCount;
+    document.getElementById('statOverlaps').textContent = res.overlaps;
+    document.getElementById('statFixes').textContent = res.fixes;
+
+    if (!res.cueCount) {
+      statusNotice.className = 'notice warn';
+      statusNotice.textContent = 'No valid SRT cues found in Track A. Check that timestamps use HH:MM:SS,mmm --> HH:MM:SS,mmm format.';
+    } else if (res.overlaps > 0 && !document.getElementById('fixOverlaps').checked) {
+      statusNotice.className = 'notice warn';
+      statusNotice.textContent = `Processed ${res.cueCount} cues. Detected ${res.overlaps} overlapping cue(s) — enable "Auto-trim overlapping end times" to resolve automatically.`;
+    } else {
+      statusNotice.className = 'notice ok';
+      statusNotice.textContent = `Ready! Generated ${res.cueCount} clean UTF-8 cues (${res.matchedCount} bilingual matches, ${res.fixes} automatic fixes).`;
+    }
+  }
+
+  document.getElementById('runBtn').addEventListener('click', runProcess);
+  document.getElementById('sampleBtn').addEventListener('click', () => {
+    primaryInput.value = `1\n00:00:01.000 --> 00:00:04.200\n<i>Welcome to the FFmpeg batch workflow demo.</i>\n\n2\n00:00:04,000 --> 00:00:07,500\n{\\an8}We clean timestamps and merge bilingual tracks locally.\n\n3\n00:00:08,000 --> 00:00:11,200\nDownload your ready-to-burn SRT file in one click.`;
+    secondaryInput.value = `1\n00:00:01,050 --> 00:00:04,150\n欢迎观看 FFmpeg 批量视频处理演示。\n\n2\n00:00:04,050 --> 00:00:07,450\n我们在本地自动修正时间轴并合并中英双语字幕。\n\n3\n00:00:08,000 --> 00:00:11,200\n一键导出即可用于视频压制的标准 SRT 字幕文件。`;
+    document.getElementById('shiftMs').value = '500';
+    document.getElementById('fixOverlaps').checked = true;
+    runProcess();
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    primaryInput.value = '';
+    secondaryInput.value = '';
+    outputSrt.value = '';
+    statusNotice.className = 'notice';
+    ['statCues', 'statMerged', 'statOverlaps', 'statFixes'].forEach((id) => { document.getElementById(id).textContent = '0'; });
+  });
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    if (!outputSrt.value) return;
+    await navigator.clipboard.writeText(outputSrt.value);
+    statusNotice.className = 'notice ok';
+    statusNotice.textContent = 'Copied cleaned SRT to clipboard.';
+  });
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!outputSrt.value) return;
+    const blob = new Blob([outputSrt.value], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cleaned-bilingual.srt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+}
+</script>
+</body>
+</html>
