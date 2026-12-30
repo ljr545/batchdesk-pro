@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Burn Bilingual EN/ZH SRT Subtitles with FFmpeg on Windows (Fix Colon Escaping &amp; Missing Glyphs)</title>
+<meta name="description" content="Fix FFmpeg Windows subtitles filter path escaping errors, broken Chinese/CJK square boxes, and overlapping SRT timestamps with tested PowerShell commands and a free browser SRT cleaner.">
+<link rel="canonical" href="https://ljr545.github.io/batchdesk-pro/guides/ffmpeg-burn-bilingual-srt-subtitles-windows.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Burn Bilingual EN/ZH SRT Subtitles with FFmpeg on Windows">
+<meta property="og:description" content="Tested Windows FFmpeg commands to fix C:\ path colon-escaping failures, CJK font fallback boxes, and overlapping SRT cues.">
+<meta property="og:url" content="https://ljr545.github.io/batchdesk-pro/guides/ffmpeg-burn-bilingual-srt-subtitles-windows.html">
+<style>
+  :root { --ink:#122a33; --muted:#4b6570; --accent:#149676; --accent-dark:#0f765c; --mint:#7ef0cb; --line:#d6e4df; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.7 "Segoe UI",system-ui,-apple-system,sans-serif; color:var(--ink); background:#edf4f2; }
+  a { color:var(--accent-dark); }
+  header { background:linear-gradient(135deg,#0b1c24 0%,#113440 100%); color:#fff; padding:40px 24px 34px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .nav { display:flex; flex-wrap:wrap; gap:14px; font-size:13.5px; margin-bottom:14px; }
+  .nav a { color:var(--mint); text-decoration:none; font-weight:600; }
+  h1 { margin:0 0 10px; font-size:clamp(26px,4vw,36px); line-height:1.18; }
+  .lead { margin:0; color:#d3e5e8; font-size:16px; }
+  main { padding:30px 24px 60px; }
+  article { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; }
+  h2 { margin:26px 0 10px; font-size:21px; }
+  h2:first-child { margin-top:0; }
+  pre { background:#0d2028; color:#e5f4f0; padding:14px 16px; border-radius:10px; overflow-x:auto; font:13.5px/1.55 Consolas,monospace; }
+  code { font-family:Consolas,monospace; background:#eef6f3; padding:2px 5px; border-radius:4px; font-size:14px; }
+  pre code { background:none; padding:0; color:inherit; }
+  .box { background:#f3faf7; border-left:4px solid var(--accent); padding:14px 16px; border-radius:8px; margin:18px 0; }
+  .cta { margin-top:28px; background:linear-gradient(135deg,#0d2630 0%,#144350 100%); color:#fff; border-radius:14px; padding:24px; }
+  .cta h3 { margin:0 0 8px; font-size:20px; }
+  .cta p { margin:0 0 16px; color:#cfe3e7; font-size:14.5px; }
+  .cta-row { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-block; padding:10px 18px; border-radius:9px; font-weight:700; text-decoration:none; font-size:14px; }
+  .btn-mint { background:var(--mint); color:#082026; }
+  .btn-ghost { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.25); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:18px 24px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="../index.html">← ForgeFlow Tools Home</a>
+      <a href="../tool/srt-bilingual-cleaner.html">Free Bilingual SRT Cleaner</a>
+      <a href="../tool/csv-conflict-checker.html">Free CSV Checker</a>
+    </nav>
+    <h1>How to Burn Bilingual EN/ZH SRT Subtitles with FFmpeg on Windows</h1>
+    <p class="lead">Fix the three most common Windows FFmpeg subtitle failures: drive-letter colon errors, Chinese tofu boxes, and overlapping SRT timestamps.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <article>
+      <h2>1. Why <code>-vf subtitles=C:\path\subs.srt</code> Fails on Windows</h2>
+      <p>FFmpeg's libavfilter uses the colon (<code>:</code>) as a key-value option separator and the backslash (<code>\</code>) as an escape character. Passing a standard Windows path like <code>C:\videos\subs.srt</code> causes FFmpeg to parse <code>C</code> as the filename and <code>\videos\subs.srt</code> as an unknown filter option.</p>
+      <div class="box">
+        <strong>Cleanest fix:</strong> Switch into the folder holding your <code>.srt</code> file so you can pass a simple relative filename, or escape both the drive colon (<code>\:</code>) and use forward slashes (<code>/</code>).
+      </div>
+      <pre><code># Easiest reliable pattern in PowerShell (relative filename, no colon escaping headaches)
+Push-Location "C:\videos"
+ffmpeg -i input.mp4 -vf "subtitles='bilingual.srt':charenc=UTF-8:force_style='FontName=Microsoft YaHei,FontSize=20,OutlineColour=&amp;H40000000,BorderStyle=3,Outline=1,MarginV=24'" -c:v libx264 -crf 18 -preset medium -c:a copy output_burned.mp4
+Pop-Location</code></pre>
+
+      <h2>2. Preventing Garbled Chinese / CJK Boxes</h2>
+      <p>Two separate issues cause squares (tofu) or mojibake when burning English + Chinese bilingual subtitles:</p>
+      <ul>
+        <li><strong>Non-UTF-8 encoding:</strong> Always save your <code>.srt</code> as UTF-8 and explicitly pass <code>charenc=UTF-8</code> inside the <code>subtitles</code> filter.</li>
+        <li><strong>Latin-only default font:</strong> On Windows, explicitly set <code>FontName=Microsoft YaHei</code> (or <code>Noto Sans CJK SC</code>) inside <code>force_style</code> so libass renders both Latin and CJK glyphs crisply.</li>
+      </ul>
+
+      <h2>3. Fix Overlapping Cues, Timing Drift &amp; Dirty Tags First</h2>
+      <p>When merging an English SRT and a Chinese SRT exported from different tools, slight timestamp overlaps (e.g. Cue 1 ending at <code>00:00:04,200</code> while Cue 2 starts at <code>00:00:04,000</code>) make burned subtitles stack awkwardly on top of each other mid-screen. Stray HTML/ASS tags (<code>&lt;i&gt;</code>, <code>{\an8}</code>) or dot decimals (<code>00:00:01.000</code>) also break strict parsers.</p>
+      <p>Before running FFmpeg, run both files through our <a href="../tool/srt-bilingual-cleaner.html">Free In-Browser Bilingual SRT Merger, Time-Shifter &amp; Cleaner</a> (100% client-side, zero file upload) to align tracks, shift timing by ±ms, strip stray tags, and auto-trim overlapping end times.</p>
+
+      <h2>4. Batch Processing a Whole Folder in PowerShell</h2>
+      <pre><code>Get-ChildItem *.mp4 | ForEach-Object {
+  $srt = "$($_.BaseName).srt"
+  if (Test-Path $srt) {
+    ffmpeg -y -i $_.Name -vf "subtitles='$srt':charenc=UTF-8:force_style='FontName=Microsoft YaHei,FontSize=20,MarginV=24'" -c:v libx264 -crf 18 -c:a copy "burned_$($_.Name)"
+  }
+}</code></pre>
+
+      <div class="cta">
+        <h3>Want a ready-to-run batch script or done-for-you subtitle burn-in?</h3>
+        <p>Clean single SRT files free in your browser, or hire me on Fiverr (from $15) for multi-clip FFmpeg batch cutting, audio loudness normalization, EN/ZH SRT alignment, styled burn-in, and a custom Windows script.</p>
+        <div class="cta-row">
+          <a class="btn btn-mint" href="../tool/srt-bilingual-cleaner.html">Open Free SRT Cleaner →</a>
+          <a class="btn btn-ghost" href="https://www.fiverr.com/jinyonggu/batch-process-videos-and-bilingual-srt-subtitles-with-ffmpeg" target="_blank" rel="noopener">Order FFmpeg &amp; SRT Service ($15+)</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  ForgeFlow Tools · All commands tested locally on Windows 11 with FFmpeg. · <a href="../index.html">Tools Home</a> · <a href="https://github.com/ljr545/batchdesk-pro">GitHub</a>
+</footer>
+</body>
+</html>
