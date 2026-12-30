@@ -4,7 +4,7 @@
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-None%20(Stdlib%20Only)-brightgreen.svg)
 
-> **English** · [中文说明](#中文说明) · **[Try Free In-Browser CSV Checker](https://ljr545.github.io/batchdesk-pro/tool/csv-conflict-checker.html)** · **[Storefront & Live Demos](https://ljr545.github.io/batchdesk-pro/)**
+> **English** · [中文说明](#中文说明) · **[Free CSV Checker](https://ljr545.github.io/batchdesk-pro/tool/csv-conflict-checker.html)** · **[Free Bilingual SRT Tool](https://ljr545.github.io/batchdesk-pro/tool/srt-bilingual-cleaner.html)** · **[Storefront & Live Demos](https://ljr545.github.io/batchdesk-pro/)**
 
 A pure Python standard-library GUI & CLI utility that merges folders of mixed `.xlsx` and `.csv` spreadsheets by header, preserves leading zeros (`0001`), **isolates conflicting IDs instead of silently deleting rows**, neutralizes spreadsheet formula injection, and exports a native 5-sheet `.xlsx` workbook + UTF-8-BOM `.csv` files + an interactive offline HTML audit report.
 
@@ -37,10 +37,15 @@ python batchdesk_pro.pyw --smoke ./samples ./out 单号 数量
 python -m unittest discover -s tests -v
 ```
 
-### Don't Want to Install Python?
+### Don't Want to Install Python — Or Need Custom Automation?
 
 Get the ready-to-run **Windows 10/11 standalone `.exe`** bundle (includes English GUI + quick-start README + 5 fictional sample files, no Python setup required):
 - **Global download (Payhip / PayPal)**: https://payhip.com/b/C9X5O
+
+Need custom Excel/CSV/PDF automation, digital PDF table extraction, or FFmpeg batch video & bilingual SRT subtitles? Hire me directly on Fiverr:
+- **Python Automation Scripts (Excel / CSV / PDF)** — from $15: https://www.fiverr.com/jinyonggu/build-python-automation-scripts-for-excel-csv-and-pdf-files
+- **Digital PDF Tables to Clean Excel & CSV** — from $15: https://www.fiverr.com/jinyonggu/extract-digital-pdf-tables-into-clean-excel-and-csv-files
+- **FFmpeg Batch Video & Bilingual SRT Subtitles** — from $15: https://www.fiverr.com/jinyonggu/batch-process-videos-and-bilingual-srt-subtitles-with-ffmpeg
 
 ---
 
