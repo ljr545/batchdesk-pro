@@ -1,10 +1,46 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BatchDesk Pro · Reconciliation Audit Report</title>
-<style>*{box-sizing:border-box}body{background:#edf3f2;color:#183846;margin:0;font:15px/1.55 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}main{margin:auto;max-width:1180px;padding:28px 24px}header{display:flex;justify-content:space-between;align-items:center;color:#14685c;font-weight:700}h1{margin:14px 0 4px;font-size:30px}p{margin:0 0 18px;color:#45606b}section{display:grid;grid-template-columns:repeat(6,1fr);background:#103e46;color:#d9f1ec;border-radius:14px;padding:18px 8px}section div{padding:0 16px;border-right:1px solid #356069}section div:last-child{border:none}section b{display:block;font-size:28px;color:#fff;margin-top:4px}section div:nth-child(5) b{color:#ffd080}.bar{display:flex;gap:10px;margin:16px 0 10px;flex-wrap:wrap}.bar button{border:1px solid #c9dcd8;background:#fff;color:#183846;border-radius:8px;padding:6px 14px;cursor:pointer;font:600 14px 'Segoe UI',sans-serif}.bar button.on{background:#103e46;color:#fff;border-color:#103e46}article{background:#fff;border-radius:14px;overflow:auto;border:1px solid #d9e7e4}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:9px 16px;border-bottom:1px solid #e7f0ee}tr:last-child td{border:none}th{color:#395a64;background:#e1eeec}span.ok{color:#0f6148;background:#d7f3e7;padding:2px 10px;border-radius:6px}span.warn{color:#8c4a00;background:#ffeed0;padding:2px 10px;border-radius:6px}span.rep{color:#3d5368;background:#e6eef4;padding:2px 10px;border-radius:6px}footer{margin-top:14px;font-size:14px;color:#4d646d;background:#fff;padding:14px 18px;border-radius:10px;border:1px solid #dce8e5}</style>
-<main><header><span>BatchDesk Pro v1.0 · Local Offline Audit Report</span><span>Exported: Merged_Audit_Result.xlsx + CSV</span></header>
+<style>*{box-sizing:border-box}body{background:#edf3f2;color:#183846;margin:0;font:15px/1.55 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}main{margin:auto;max-width:1180px;padding:28px 24px}header{display:flex;justify-content:space-between;align-items:center;color:#14685c;font-weight:700}h1{margin:14px 0 4px;font-size:30px}p{margin:0 0 18px;color:#45606b}section{display:grid;grid-template-columns:repeat(6,1fr);background:#103e46;color:#d9f1ec;border-radius:14px;padding:18px 8px}section div{padding:0 16px;border-right:1px solid #356069}section div:last-child{border:none}section b{display:block;font-size:28px;color:#fff;margin-top:4px}section div:nth-child(5) b{color:#ffd080}.bar{display:flex;gap:10px;margin:16px 0 10px;flex-wrap:wrap}.bar button{border:1px solid #c9dcd8;background:#fff;color:#183846;border-radius:8px;padding:6px 14px;cursor:pointer;font:600 14px 'Segoe UI',sans-serif}.bar button.on{background:#103e46;color:#fff;border-color:#103e46}article{background:#fff;border-radius:14px;overflow:auto;border:1px solid #d9e7e4}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:9px 16px;border-bottom:1px solid #e7f0ee}tr:last-child td{border:none}th{color:#395a64;background:#e1eeec}span.ok{color:#0f6148;background:#d7f3e7;padding:2px 10px;border-radius:6px}span.warn{color:#8c4a00;background:#ffeed0;padding:2px 10px;border-radius:6px}span.rep{color:#3d5368;background:#e6eef4;padding:2px 10px;border-radius:6px}footer{margin-top:14px;font-size:14px;color:#4d646d;background:#fff;padding:14px 18px;border-radius:10px;border:1px solid #dce8e5}
+nav, .options, .choices{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{margin-bottom:18px;border-bottom:1px solid #bed2d3;padding-bottom:10px}
+a{color:#075b54;font-weight:600;text-underline-offset:3px}
+nav a,.choices a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.options{background:white;border:1px solid #c1d7d3;border-radius:14px;margin-top:20px;padding:20px;gap:18px}
+.options h2{font-size:20px;margin:0 0 5px}
+.options p{margin:0;max-width:52ch;color:#37515e}
+.choices{gap:10px}
+.choices a{background:#086454;border:1px solid #086454;color:white;border-radius:9px;padding:10px 14px;text-decoration:none;text-align:center}
+.choices a+a{color:#075b54;background:#edf8f6}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid #bc5800;outline-offset:3px}
+.example{font-size:14px;color:#37515e;margin:14px 0}
+@media(max-width:850px){
+ main{padding:16px}header{display:block;overflow-wrap:anywhere}header span{display:block}
+ h1{font-size:25px;line-height:1.2}section{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px;gap:12px;font-size:14px}
+ section div,section article{border:none;padding:0}section b{font-size:23px}
+ .bar button{min-height:44px}.options{padding:16px}.choices,.choices a{width:100%}
+ footer{overflow-wrap:anywhere}nav{gap:6px;font-size:14px}
+}
+@media(max-width:395px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.swipe{display:none}
+@media screen and (max-width:960px){.swipe{display:block;color:#075b54;font-weight:600;margin-top:6px}}
+@media print{nav,.options{display:none}}
+</style>
+<main>
+<nav aria-label="Demo navigation"><a href="../index.html">← ForgeFlow Tools</a><a href="#options">Excel options ↓</a></nav>
+<header><span>BatchDesk Pro v1.0 · Local Offline Audit Report</span><span>Exported: Merged_Audit_Result.xlsx + CSV</span></header>
 <h1>Excel &amp; CSV Merge and Conflict Audit Report</h1>
 <p>Original source files remain untouched. Exact duplicates are skipped; records sharing a key with differing values are isolated for manual review with leading zeros preserved.</p>
 <section><div>Files<b>5</b></div><div>Rows Read<b>12</b></div><div>Kept<b>6</b></div><div>Duplicates<b>2</b></div><div>Review<b>4</b></div><div>Total (Qty)<b>50</b></div></section>
+<p class="example">Fictional sample · Order 0003 lists 18 units on one shift and 17 on another. Select Needs Review to see both rows.<span class="swipe">Scroll the table sideways to see quantities and status →</span></p>
 <div class="bar"><button class="on" onclick="f('all',this)">All Rows (12)</button><button onclick="f('ok',this)">Kept (6)</button><button onclick="f('warn',this)">Needs Review (4)</button><button onclick="f('rep',this)">Duplicates (2)</button></div>
 <article><table><thead><tr><th>Source File</th><th>Sheet</th><th>Source Row</th><th>OrderID</th><th>Item</th><th>Qty</th><th>Status</th></tr></thead><tbody><tr data-status="ok"><td>01_Morning_Shift.xlsx</td><td>Orders</td><td>2</td><td>0001</td><td>Aluminum Bracket</td><td>12</td><td><span class="ok">Kept</span></td></tr><tr data-status="ok"><td>01_Morning_Shift.xlsx</td><td>Orders</td><td>3</td><td>0002</td><td>Steel Washer</td><td>6</td><td><span class="ok">Kept</span></td></tr><tr data-status="warn"><td>01_Morning_Shift.xlsx</td><td>Orders</td><td>4</td><td>0003</td><td>Linear Rail</td><td>18</td><td><span class="warn">ID Conflict</span></td></tr><tr data-status="ok"><td>01_Morning_Shift.xlsx</td><td>Orders</td><td>5</td><td>0004</td><td>Shaft Sleeve</td><td>10</td><td><span class="ok">Kept</span></td></tr><tr data-status="rep"><td>02_Evening_Shift.xlsx</td><td>Orders</td><td>2</td><td>0002</td><td>Steel Washer</td><td>6</td><td><span class="rep">Exact Duplicate</span></td></tr><tr data-status="warn"><td>02_Evening_Shift.xlsx</td><td>Orders</td><td>3</td><td>0003</td><td>Linear Rail</td><td>17</td><td><span class="warn">ID Conflict</span></td></tr><tr data-status="ok"><td>02_Evening_Shift.xlsx</td><td>Orders</td><td>4</td><td>0005</td><td>Aluminum Bracket</td><td>8</td><td><span class="ok">Kept</span></td></tr><tr data-status="ok"><td>02_Evening_Shift.xlsx</td><td>Orders</td><td>5</td><td>0006</td><td>Coil Spring</td><td>5</td><td><span class="ok">Kept</span></td></tr><tr data-status="warn"><td>02_Evening_Shift.xlsx</td><td>Orders</td><td>6</td><td></td><td>Locating Pin</td><td>2</td><td><span class="warn">Missing Key</span></td></tr><tr data-status="warn"><td>03_Missing_Qty.xlsx</td><td>Orders</td><td>2</td><td>0007</td><td>Ball Bearing</td><td></td><td><span class="warn">Invalid Number</span></td></tr><tr data-status="rep"><td>05_Extra_Batch.csv</td><td>CSV</td><td>2</td><td>0001</td><td>Aluminum Bracket</td><td>12</td><td><span class="rep">Exact Duplicate</span></td></tr><tr data-status="ok"><td>05_Extra_Batch.csv</td><td>CSV</td><td>3</td><td>0008</td><td>Flange Hub</td><td>9</td><td><span class="ok">Kept</span></td></tr></tbody></table></article>
-<footer><strong>File Warnings: </strong>04_Empty_Workbook.xlsx: Sheet &#x27;Orders&#x27; contains no data rows</footer></main>
+<footer><strong>File Warnings: </strong>04_Empty_Workbook.xlsx: Sheet &#x27;Orders&#x27; contains no data rows</footer>
+<aside class="options" id="options" aria-labelledby="choice-title">
+  <div class="copy"><h2 id="choice-title">Merge your own Excel and CSV files</h2><p>Run BatchDesk Pro on Windows without installing Python. For custom rules or a different file layout, request a script on Fiverr.</p></div>
+  <span class="choices">
+    <a href="https://payhip.com/b/C9X5O">Windows app · $9 on Payhip</a>
+    <a href="https://www.fiverr.com/jinyonggu/build-python-automation-scripts-for-excel-csv-and-pdf-files">Custom script · from $15 on Fiverr</a>
+  </span>
+</aside>
+</main>
 <script>function f(t,b){document.querySelectorAll('.bar button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('tbody tr').forEach(r=>{r.style.display=(t==='all'||r.dataset.status===t)?'':'none'})}</script></html>

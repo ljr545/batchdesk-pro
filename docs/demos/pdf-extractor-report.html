@@ -2,4 +2,41 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Table extraction audit</title><style>
 *{box-sizing:border-box}body{background:#eef3f4;color:#143449;margin:0;font:15px/1.55 'Segoe UI',sans-serif}main{max-width:1160px;margin:auto;padding:36px 20px}h1{margin:6px 0 10px}small{color:#09655e;letter-spacing:2px}p{overflow-wrap:anywhere}section{display:grid;grid-template-columns:repeat(6,1fr);border-radius:15px;background:#113b4b;color:#cdf3ed;padding:20px}article{padding-left:14px}b{display:block;font-size:28px;color:white}div{overflow:auto;border-radius:10px;background:white}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:9px 14px;border-bottom:1px solid #e2ebed;white-space:nowrap}th{background:#d8e9e8}.flag{background:#fff0d9;color:#833a0c}h2{font-size:19px;margin:24px 0 10px}@media(max-width:680px){section{grid-template-columns:repeat(3,1fr);padding:10px;gap:10px}article{padding:0}}
-</style><main><small>LOCAL REPORT &nbsp; / &nbsp; PDF TABLES</small><h1>Extraction audit</h1><p>sample.pdf</p><section><article>Pages<b>3</b></article><article>Tables<b>3</b></article><article>Rows<b>8</b></article><article>Clean<b>5</b></article><article>Review<b>3</b></article><article>Events<b>6</b></article></section><p>Only OK rows enter Clean. Check the Issues sheet for skipped tables and pages. Row numbers include table headers. Zero means not applicable.</p><h2>All rows</h2><div><table><tr><th>_page</th><th>_table</th><th>_row</th><th>_status</th><th>Part ID</th><th>Description</th><th>Qty</th><th>Zone</th></tr><tr class="flag"><td>1</td><td>1</td><td>2</td><td>CONFLICT</td><td>00017</td><td>Base plate</td><td>12</td><td>A1</td></tr><tr><td>1</td><td>1</td><td>3</td><td>OK</td><td>00018</td><td>Bolt &amp; washer</td><td>24</td><td>A2</td></tr><tr><td>1</td><td>1</td><td>4</td><td>OK</td><td>00019</td><td>Clamp</td><td>5</td><td>A3</td></tr><tr><td>1</td><td>1</td><td>5</td><td>OK</td><td>00020</td><td>Steel sleeve</td><td>8</td><td>B2</td></tr><tr class="flag"><td>2</td><td>1</td><td>2</td><td>CONFLICT</td><td>00017</td><td>Base plate</td><td>14</td><td>A1</td></tr><tr><td>2</td><td>1</td><td>3</td><td>OK</td><td>00021</td><td>End cap</td><td>3</td><td>B3</td></tr><tr class="flag"><td>2</td><td>1</td><td>4</td><td>MISSING_CELL</td><td>00022</td><td>Gasket</td><td></td><td>B4</td></tr><tr><td>2</td><td>1</td><td>5</td><td>OK</td><td>00023</td><td>Ring &lt;L&gt;</td><td>6</td><td>C1</td></tr></table></div><h2>Issues</h2><div><table><tr><th>Page</th><th>Table</th><th>Row</th><th>Code</th><th>Note</th></tr><tr><td>1</td><td>1</td><td>2</td><td>CONFLICT</td><td>All rows sharing the key were held.</td></tr><tr><td>2</td><td>1</td><td>1</td><td>REORDERED</td><td>Matched by column name.</td></tr><tr><td>2</td><td>1</td><td>2</td><td>CONFLICT</td><td>All rows sharing the key were held.</td></tr><tr><td>2</td><td>1</td><td>4</td><td>MISSING_CELL</td><td>Qty</td></tr><tr><td>2</td><td>2</td><td>1</td><td>SCHEMA_MISMATCH</td><td>Missing key column.</td></tr><tr><td>3</td><td>0</td><td>0</td><td>NO_TABLE</td><td>Check for scans, missing grid lines or notes.</td></tr></table></div></main></html>
+
+nav, .options, .choices{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{margin-bottom:18px;border-bottom:1px solid #bed2d3;padding-bottom:10px}
+a{color:#075b54;font-weight:600;text-underline-offset:3px}
+nav a,.choices a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.options{background:white;border:1px solid #c1d7d3;border-radius:14px;margin-top:20px;padding:20px;gap:18px}
+.options h2{font-size:20px;margin:0 0 5px}
+.options p{margin:0;max-width:52ch;color:#37515e}
+.choices{gap:10px}
+.choices a{background:#086454;border:1px solid #086454;color:white;border-radius:9px;padding:10px 14px;text-decoration:none;text-align:center}
+.choices a+a{color:#075b54;background:#edf8f6}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid #bc5800;outline-offset:3px}
+.example{font-size:14px;color:#37515e;margin:14px 0}
+@media(max-width:850px){
+ main{padding:16px}header{display:block;overflow-wrap:anywhere}header span{display:block}
+ h1{font-size:25px;line-height:1.2}section{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px;gap:12px;font-size:14px}
+ section div,section article{border:none;padding:0}section b{font-size:23px}
+ .bar button{min-height:44px}.options{padding:16px}.choices,.choices a{width:100%}
+ footer{overflow-wrap:anywhere}nav{gap:6px;font-size:14px}
+}
+@media(max-width:395px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.swipe{display:none}
+@media screen and (max-width:960px){.swipe{display:block;color:#075b54;font-weight:600;margin-top:6px}}
+@media print{nav,.options{display:none}}
+</style><main>
+<nav aria-label="Demo navigation"><a href="../index.html">← ForgeFlow Tools</a><a href="#options">PDF options ↓</a></nav>
+<small>LOCAL REPORT &nbsp; / &nbsp; PDF TABLES</small><h1>Extraction audit</h1><p>sample.pdf</p><section><article>Pages<b>3</b></article><article>Tables<b>3</b></article><article>Rows<b>8</b></article><article>Clean<b>5</b></article><article>Review<b>3</b></article><article>Events<b>6</b></article></section>
+<p class="example">Fictional sample · Part 00017 lists 12 units on page 1 and 14 on page 2. Both entries need review. Part 00022 has no quantity.<span class="swipe">Scroll the tables sideways for quantities and notes →</span></p>
+<p>Only OK rows enter Clean. Check the Issues sheet for skipped tables and pages. Row numbers include table headers. Zero means not applicable.</p><h2>All rows</h2><div><table><tr><th>_page</th><th>_table</th><th>_row</th><th>_status</th><th>Part ID</th><th>Description</th><th>Qty</th><th>Zone</th></tr><tr class="flag"><td>1</td><td>1</td><td>2</td><td>CONFLICT</td><td>00017</td><td>Base plate</td><td>12</td><td>A1</td></tr><tr><td>1</td><td>1</td><td>3</td><td>OK</td><td>00018</td><td>Bolt &amp; washer</td><td>24</td><td>A2</td></tr><tr><td>1</td><td>1</td><td>4</td><td>OK</td><td>00019</td><td>Clamp</td><td>5</td><td>A3</td></tr><tr><td>1</td><td>1</td><td>5</td><td>OK</td><td>00020</td><td>Steel sleeve</td><td>8</td><td>B2</td></tr><tr class="flag"><td>2</td><td>1</td><td>2</td><td>CONFLICT</td><td>00017</td><td>Base plate</td><td>14</td><td>A1</td></tr><tr><td>2</td><td>1</td><td>3</td><td>OK</td><td>00021</td><td>End cap</td><td>3</td><td>B3</td></tr><tr class="flag"><td>2</td><td>1</td><td>4</td><td>MISSING_CELL</td><td>00022</td><td>Gasket</td><td></td><td>B4</td></tr><tr><td>2</td><td>1</td><td>5</td><td>OK</td><td>00023</td><td>Ring &lt;L&gt;</td><td>6</td><td>C1</td></tr></table></div><h2>Issues</h2><div><table><tr><th>Page</th><th>Table</th><th>Row</th><th>Code</th><th>Note</th></tr><tr><td>1</td><td>1</td><td>2</td><td>CONFLICT</td><td>All rows sharing the key were held.</td></tr><tr><td>2</td><td>1</td><td>1</td><td>REORDERED</td><td>Matched by column name.</td></tr><tr><td>2</td><td>1</td><td>2</td><td>CONFLICT</td><td>All rows sharing the key were held.</td></tr><tr><td>2</td><td>1</td><td>4</td><td>MISSING_CELL</td><td>Qty</td></tr><tr><td>2</td><td>2</td><td>1</td><td>SCHEMA_MISMATCH</td><td>Missing key column.</td></tr><tr><td>3</td><td>0</td><td>0</td><td>NO_TABLE</td><td>Check for scans, missing grid lines or notes.</td></tr></table></div>
+<aside class="options" id="options" aria-labelledby="choice-title">
+  <div class="copy"><h2 id="choice-title">Need your PDF tables in Excel?</h2><p>Use the Python 3.12 kit locally or request an Excel or CSV file on Fiverr. Both options require text-based PDFs with tables. Scans and photos are outside scope.</p></div>
+  <span class="choices">
+    <a href="https://payhip.com/b/kDEIV">Python source kit · $7 on Payhip</a>
+    <a href="https://www.fiverr.com/jinyonggu/extract-digital-pdf-tables-into-clean-excel-and-csv-files">PDF extraction · from $15 on Fiverr</a>
+  </span>
+</aside>
+</main></html>
